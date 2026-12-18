@@ -19,13 +19,27 @@
         <p>Does a fading death trail reduce the visible flicker of a stationary oscillator more than it reduces the visible change of a traveling pattern? We first measure a brightness proxy on isolated patterns. A separate observer experiment would test whether this proxy predicts when motion is easier to see.</p>
 
         <h2>Method</h2>
-        <p>Each live cell has brightness 1. A cell that died <var>a</var> generations ago has brightness <code>max(0, 1 − a/F)</code> for a linear fade of length <var>F</var>. Cells that have never lived have brightness 0. For <var>F</var> = 0, the image is binary. All live cells share one color to isolate the effect of the death trail.</p>
-        <p>For each pair of consecutive generations, sum the absolute change in brightness across all cells. We report the mean of that sum across 24 transitions after a 48-generation warm-up on a 64 × 40 torus. The moving patterns do not complete a lap during these clips. The retained fraction is the mean change with a trail divided by the mean change for the binary image.</p>
+        <p>Each live cell has brightness 1. A cell that died <var>a</var> generations ago has brightness <code>max(0, 1 − a/F)</code> for a linear fade of length <var>F</var>. Sites remain dark until their first birth. For <var>F</var> = 0, the image is binary. All live cells share one color to isolate the effect of the death trail.</p>
+        <p>Let <var>I</var><sub><var>F</var></sub>(<var>x</var>, <var>t</var>) be the brightness at site <var>x</var> and generation <var>t</var>. Over <var>T</var> transitions, average the absolute change summed across all cells.</p>
+        <div class="formula">
+            <math display="block" aria-label="Mean absolute brightness change over T transitions and all sites">
+                <msub><mi>D</mi><mi>F</mi></msub><mo>=</mo>
+                <mfrac><mn>1</mn><mi>T</mi></mfrac>
+                <munderover><mo>∑</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover>
+                <munder><mo>∑</mo><mi>x</mi></munder>
+                <mo>|</mo>
+                <msub><mi>I</mi><mi>F</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>)</mo>
+                <mo>−</mo>
+                <msub><mi>I</mi><mi>F</mi></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo>)</mo>
+                <mo>|</mo>
+            </math>
+        </div>
+        <p>We use 24 transitions after a 48-generation warm-up on a 64 × 40 torus. Each spaceship clip covers less than one lap. Retained change is <var>D</var><sub><var>F</var></sub> / <var>D</var><sub>0</sub> where the binary change is positive.</p>
 
         <h2>Why the fade separates the two cases</h2>
         <p>At one site, a dead spell of length <var>g</var> bracketed by live generations contributes <code>2 min(g/F, 1)</code> to the total brightness change. Brightness drops by <code>min(g/F, 1)</code> during the spell and rises by the same amount at rebirth. On a stationary period-<var>p</var> oscillator, all such spells have bounded length. Once <var>F</var> exceeds the longest spell, the mean change is proportional to <code>1/F</code>.</p>
         <p>On an infinite board, consider a nonempty finite pattern that translates by a nonzero lattice vector <var>d</var> every <var>p</var> generations. Extend its <var>p</var> phases in both time directions by translation. Group sites into classes that differ by integer multiples of <var>d</var>. Each visited class has a representative site with finitely many visits. Across all time that site goes from dark to fully bright at its first visit and returns to dark after its last. The class therefore contributes at least 2 units of absolute brightness change. Summing over classes and all times at a representative is equivalent to summing over all sites and one period, because translation maps successive periods onto one another. For <var>k</var> visited classes, mean change is at least <code>2k/p</code> for every finite <var>F</var>. As <var>F</var> grows, the contributions of intermediate dead spells vanish and the mean approaches that bound. The glider visits four classes in four generations, giving a limit of 2. The lightweight spaceship visits ten in four generations, giving a limit of 5.</p>
-        <p>This infinite-board bound does not carry over to arbitrarily long fades on a torus. A spaceship eventually revisits the same locations there. If the trail increasingly bridges those return gaps, it can suppress that motion signal too.</p>
+        <p>On a torus, a spaceship eventually revisits the same locations. As the fade length exceeds those return gaps, the motion signal also decays.</p>
 
         <h2>Pilot at a 15-generation fade</h2>
         <div class="table-scroll">
@@ -42,7 +56,7 @@
         </div>
 
         <h2>What the pilot leaves open</h2>
-        <p>The metric measures brightness change. A pulsar still produces more absolute change than a glider at this fade length, so the metric alone cannot label movement in a mixed scene. A follow-up can compare binary and faded clips in a randomized paired test. Ask viewers to locate the translating pattern among stationary oscillators and measure accuracy and response time as fade length, zoom, and playback rate vary. Use matched clips and include trials with no spaceship to measure false positives. The five-pattern pilot does not establish a perceptual benefit or a population result for random soups.</p>
+        <p>A pulsar still produces more absolute change than a glider at this fade length, so brightness change alone is an ambiguous indicator of movement in a mixed scene. A follow-up can compare binary and faded clips in a randomized paired test. Ask viewers to locate the translating pattern among stationary oscillators and measure accuracy and response time as fade length, zoom, and playback rate vary. Use matched clips and include trials with no spaceship to measure false positives. The pilot covers five isolated patterns. Human perception and random soups remain separate experiments.</p>
 
         <h2>Related work</h2>
         <p>LifeViewer already uses age and death-history ramps. Lizier and colleagues used local information transfer to expose traveling structures in cellular automata. McCaskill and Packard used local displacement and periodicity to detect and color moving structures. This experiment asks what a plain death trail does to temporal contrast before any object detection. <a href="https://sources.debian.org/data/main/g/golly/3.2-2/Help/lifeviewer.html">LifeViewer documentation</a> · <a href="https://arxiv.org/abs/0809.3275">Local information transfer</a> · <a href="https://link.springer.com/chapter/10.1007/978-3-030-34500-6_1">Local displacement analysis</a></p>

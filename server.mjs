@@ -2,6 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 
 const port = Number(process.argv[2] ?? 4173);
+const site = new URL("./site/", import.meta.url);
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("Port must be a whole number from 1 to 65535.");
 }
@@ -30,7 +31,7 @@ createServer(async (request, response) => {
     }
     try {
         const [name, type] = file;
-        const body = await readFile(new URL(name, import.meta.url));
+        const body = await readFile(new URL(name, site));
         response.writeHead(200, {
             "Content-Type": `${type}; charset=utf-8`,
             "Cache-Control": "no-store",

@@ -154,7 +154,7 @@ a.identity { font-size: 19px; font-weight: 670; letter-spacing: -.035em; }
 .experiment p { color: var(--muted); font-size: 14px; line-height: 1.6; }
 .experiment a { color: var(--accent); }
 .experiment-controls { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 22px 0 16px; }
-.experiment-controls label { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
+.experiment-field { display: grid; gap: 5px; color: var(--muted); font-size: 12px; }
 .experiment-controls input { width: 82px; }
 .comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .comparison figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
@@ -175,3 +175,11 @@ a.identity { font-size: 19px; font-weight: 670; letter-spacing: -.035em; }
 article.experiment { max-width: 780px; }
 article.experiment h2 { margin-top: 24px; }
 article.experiment code { color: #dce8df; font-family: var(--mono); }
+.formula { overflow-x: auto; margin: 18px 0; padding: 18px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.formula math { font-size: clamp(1em, 4vw, 1.25em); }
+
+@media (max-width: 480px) {
+    .masthead-tools { gap: 10px; }
+    .masthead .status { font-size: 11px; }
+    .comparison figcaption { padding: 8px; font-size: 11px; }
+}

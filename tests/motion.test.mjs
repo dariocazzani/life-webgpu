@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { clip, examples, height, measure, width } from "./motion.js";
+import { clip, examples, height, measure, width } from "../site/motion.js";
 
 test("known patterns retain their expected contrast and motion", () => {
     const expected = {

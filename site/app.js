@@ -1,9 +1,10 @@
-import { LifeGPU } from "./gpu.js";
+import { LifeGPU, viewLength } from "./gpu.js";
 
 const byId = id => document.getElementById(id);
 const number = new Intl.NumberFormat();
 const canvas = byId("board");
 const form = byId("board-form");
+const boardInputs = ["width", "height", "seed", "density"].map(byId);
 const status = byId("status");
 const speed = byId("speed");
 const rule = byId("rule");
@@ -16,7 +17,7 @@ const benchmarkResult = byId("benchmark-result");
 const batchSize = 8;
 const palette = ["newborn", "mature", "trail", "background"].map(byId);
 const fadeInputs = ["live-duration", "trail-duration", "live-curve", "trail-curve"].map(byId);
-const view = new Float32Array(28);
+const view = new Float32Array(viewLength);
 
 let gpu;
 let board;
@@ -114,8 +115,7 @@ function applyRule() {
     }
 }
 
-async function restartBoard() {
-    const setup = ["width", "height", "seed", "density"].map(id => byId(id).valueAsNumber);
+async function restartBoard(setup) {
     const startRules = rules;
     const next = await gpu.createBoard(...setup, startRules);
     if (failed) {
@@ -305,7 +305,7 @@ form.addEventListener("submit", async event => {
     restarting = true;
     updateControls();
     try {
-        await restartBoard();
+        await restartBoard(boardInputs.map(input => input.valueAsNumber));
         benchmarkResult.value = "";
     } catch (error) {
         message.textContent = error.message;
@@ -361,7 +361,7 @@ try {
     void gpu.device.lost.then(info => showFailure(new Error(info.message || "The GPU connection was lost. Reload to reconnect.")));
     gpu.device.addEventListener("uncapturederror", event => showFailure(event.error));
     updateAppearance();
-    await restartBoard();
+    await restartBoard(boardInputs.map(input => Number(input.defaultValue)));
     updateControls();
     requestAnimationFrame(tick);
 } catch (error) {

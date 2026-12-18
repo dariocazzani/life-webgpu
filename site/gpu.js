@@ -1,4 +1,5 @@
 const tileSide = 16;
+export const viewLength = 28;
 
 async function loadShader(device, path) {
     const response = await fetch(path);
@@ -18,7 +19,7 @@ export class LifeGPU {
     static async connect(canvas) {
         const adapter = await navigator.gpu?.requestAdapter({ powerPreference: "high-performance" });
         if (!adapter) {
-            throw new Error("WebGPU is unavailable. Open this localhost page in a browser with WebGPU enabled.");
+            throw new Error("Open Life Lab in a WebGPU-enabled browser. The motion experiment works without WebGPU.");
         }
         const device = await adapter.requestDevice();
         const context = canvas.getContext("webgpu");
@@ -55,7 +56,8 @@ export class LifeGPU {
         this.evolve = evolve;
         this.paint = paint;
         this.view = device.createBuffer({
-            size: 112, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
+            size: viewLength * Float32Array.BYTES_PER_ELEMENT,
+            usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
         });
     }
 

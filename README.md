@@ -1,41 +1,95 @@
 # Life Lab
 
-Run `node server.mjs` in this directory and open <http://localhost:4173> in a
-WebGPU-capable browser. An optional port can be passed as the first argument.
-The app runs locally and has no package dependencies.
+[![Checks and Pages](https://github.com/dariocazzani/life-webgpu/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/dariocazzani/life-webgpu/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-275e3a)](LICENSE)
 
-Choose Start to run the default 3000 × 3000 toroidal board. Pause freezes the
-current generation, Step advances one generation, and Restart applies the board
-setup while preserving the current playback mode. The same dimensions, seed,
-and density reproduce the starting board. Density is the probability that a
-cell starts alive.
+**[Open the simulator](https://dariocazzani.github.io/life-webgpu/)** · **[Compare motion and fading](https://dariocazzani.github.io/life-webgpu/motion.html)** · **[Read the research note](https://dariocazzani.github.io/life-webgpu/research.html)**
 
-Birth and survival rules use B/S notation. For example, B36/S23 births on three
-or six neighbors and survives on two or three. Valid rule edits apply to the
-next generation. Color, curve, and duration changes apply immediately, even
-while paused. A zero duration disables the corresponding fade.
+## TL;DR
 
-Drag the zoomed board to pan. Scroll or use the zoom buttons to zoom, and use
-Fit to reset the view.
+Run Conway’s Game of Life on a **3000 × 3000** wraparound board in your
+browser. Change the rules, colors, and fade curves as it runs. The companion
+experiment asks why an oscillator can look stationary while a glider still
+looks alive. On our isolated clips, a 15-generation death trail retained
+**6.7%** of the blinker’s frame-to-frame brightness change and **56.7%** of the
+glider’s.
 
-Target rate sets generations per second. Rendered FPS measures completed canvas
-draws, and Simulated / sec measures completed generations during playback.
-Benchmark runs a separate instance of the current board configuration and
-reports compute throughput without rendering. It preserves the active board.
+## Simulator
 
-Open <http://localhost:4173/test.html> to compare the compute shader against a CPU
-reference on a small board with wraparound and multiple rules.
+| Control | Behavior |
+| --- | --- |
+| Start, Pause, Step | Run continuously or advance exactly one generation. |
+| Restart | Apply the current dimensions, seed, and starting density. The same settings reproduce the same initial board. |
+| Rules | Choose a preset or enter B/S notation. `B36/S23` births on three or six neighbors and survives on two or three. Edits take effect on the next generation. |
+| Color and fading | Adjust the live-cell age ramp and death trail independently. A zero duration disables the corresponding fade. |
+| Pan and zoom | Drag a zoomed board to pan. Scroll or use the zoom buttons, then choose Fit to reset the camera. |
+| Performance | Set a target generation rate. The display reports completed generations per second and rendered FPS separately. Playback batches up to eight generations per animation frame. |
 
-The [motion experiment](motion.html) compares binary and faded views of five
-isolated patterns. The [research note](research.html) defines the measurement,
-derives the contrast scaling, and describes a follow-up observer experiment.
-Run `node --test motion.test.mjs` to reproduce the numerical checks.
+Starting density is the probability that a cell starts alive. The benchmark
+runs compute batches on a separate board with the same setup and leaves the
+displayed board intact.
 
-The site is static and uses relative paths. To deploy to GitHub Pages, publish
-the root of the default branch. The `.nojekyll` file serves the site and its
-shaders directly. The Node server is for local use.
+The shaders keep cell state on the GPU. Each compute workgroup loads a tile
+and its one-cell border, applies the rule, and writes to the other state
+buffer. The render shader reads the current state directly. Two 32-bit state
+buffers take about **69 MiB** at the default size.
 
-The compute shader uses two GPU buffers and a shared tile with a one-cell
-border. The render shader reads the resulting cell ages directly and applies
-the active palette. A 3000 × 3000 board uses about 69 MiB for its two state
-buffers, with additional memory for the canvas and any benchmark in progress.
+## Motion experiment
+
+The two views replay the same 24 transitions for five canonical patterns.
+Every live cell has unit brightness. A cell that died $a$ generations ago has
+brightness $\max(0, 1-a/F)$ for a fade length $F>0$. With $F=0$, the view is
+binary. For brightness $I_F$ at site $x$ and generation $t$, we measure mean
+absolute change
+
+$$
+D_F = \frac{1}{T}\sum_{t=1}^{T}\sum_x
+      \left|I_F(x,t)-I_F(x,t-1)\right|.
+$$
+
+| Pattern | Binary $D_0$ | Faded $D_{15}$ | Retained |
+| --- | ---: | ---: | ---: |
+| Block | 0.00 | 0.00 | — |
+| Blinker | 4.00 | 0.27 | 6.7% |
+| Pulsar | 42.67 | 3.91 | 9.2% |
+| Glider | 4.00 | 2.27 | 56.7% |
+| Lightweight spaceship | 11.00 | 5.87 | 53.3% |
+
+A dead spell of length $g$ contributes $2\min(g/F,1)$ when the same site comes
+back to life. This gives stationary oscillators a $1/F$ decay once the fade
+outlasts their longest dead spell. An isolated spaceship on the infinite grid
+keeps reaching new sites and retains a positive contrast floor. The
+[research note](site/research.html) gives the derivation, the finite-board
+caveat, and a proposed observer study. Brightness change is a measurable proxy.
+The pilot contains no observer data.
+
+## Run locally
+
+With Node.js 24 or later, run:
+
+```sh
+npm start
+```
+
+Open [localhost:4173](http://localhost:4173) in a WebGPU-enabled browser.
+Pass a different port with `npm start -- 4180`. The motion experiment also
+works without WebGPU. The site has no runtime dependencies or build step.
+
+## Checks and deployment
+
+```sh
+npm ci
+npm test
+npx playwright install chromium
+npm run test:browser
+```
+
+The numerical test checks the five patterns and reproduces the table.
+Browser tests exercise the motion controls, compare the WGSL kernel with a
+CPU reference, and check rules, playback, and rejected restarts in the
+simulator. CI publishes `site/` to GitHub Pages after the checks pass on
+`main`.
+
+## License
+
+[MIT](LICENSE).

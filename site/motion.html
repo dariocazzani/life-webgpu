@@ -16,8 +16,14 @@
         <h1>Motion and fading</h1>
         <p>Compare the same Conway pattern with and without a death trail.</p>
         <div class="experiment-controls">
-            <label for="pattern">Pattern<select id="pattern"></select></label>
-            <label for="fade">Trail length<input id="fade" type="number" value="15" min="0" max="48" required></label>
+            <div class="experiment-field">
+                <label for="pattern">Pattern</label>
+                <select id="pattern"></select>
+            </div>
+            <div class="experiment-field">
+                <label for="fade">Trail length</label>
+                <input id="fade" type="number" value="15" min="0" max="48" required>
+            </div>
             <button id="animate" type="button">Play</button>
         </div>
         <div class="comparison">
