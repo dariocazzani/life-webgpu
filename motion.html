@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Motion and fading · Life Lab</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="motion-view.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <a class="identity" href="./"><span class="mark" aria-hidden="true"></span><span>Life Lab</span></a>
+        <nav aria-label="Life Lab"><a href="./">Simulator</a></nav>
+    </header>
+    <main class="experiment">
+        <h1>Motion and fading</h1>
+        <p>Compare the same Conway pattern with and without a death trail.</p>
+        <div class="experiment-controls">
+            <label for="pattern">Pattern<select id="pattern"></select></label>
+            <label for="fade">Trail length<input id="fade" type="number" value="15" min="0" max="48" required></label>
+            <button id="animate" type="button">Play</button>
+        </div>
+        <div class="comparison">
+            <figure><figcaption>Live cells only</figcaption>
+                <canvas id="binary" aria-label="Conway pattern without a death trail"></canvas>
+            </figure>
+            <figure><figcaption>With death trails</figcaption>
+                <canvas id="trails" aria-label="The same Conway pattern with a death trail"></canvas>
+            </figure>
+        </div>
+        <div class="scrub">
+            <label for="frame">Clip generation</label>
+            <input id="frame" type="range" min="0" max="24" value="0">
+            <output id="frame-number" for="frame">0 / 24</output>
+        </div>
+        <section class="experiment-results">
+            <h2>Frame-to-frame change</h2>
+            <p>Average absolute change summed over all cells per generation. A cell going fully bright or dark contributes 1. Retained change is the share that remains with trails.</p>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th scope="col">Pattern</th><th scope="col">Live only</th><th scope="col">With trails</th><th scope="col">Retained</th></tr></thead>
+                    <tbody id="measurements"></tbody>
+                </table>
+            </div>
+            <p><a href="research.html">Research note and method</a></p>
+        </section>
+    </main>
+</body>
+</html>

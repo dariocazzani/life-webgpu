@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Life Lab</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="identity"><span class="mark" aria-hidden="true"></span><h1>Life Lab</h1></div>
+        <div class="masthead-tools">
+            <nav aria-label="Life Lab"><a href="motion.html">Motion experiment</a></nav>
+            <div id="status" class="status" role="status" data-state="loading">Connecting to WebGPU</div>
+        </div>
+    </header>
+    <main>
+        <section class="simulation" aria-label="Simulation">
+            <div class="stage">
+                <canvas id="board" aria-label="Life simulation. Drag to pan and scroll to zoom."></canvas>
+                <div class="stage-tools">
+                    <div id="board-size" class="readout">3000 × 3000</div>
+                    <div class="zoom" aria-label="Zoom controls">
+                        <button id="zoom-out" type="button" aria-label="Zoom out">−</button>
+                        <button id="fit" type="button">Fit</button>
+                        <button id="zoom-in" type="button" aria-label="Zoom in">+</button>
+                    </div>
+                </div>
+                <p id="error" class="error" role="alert" hidden></p>
+            </div>
+            <div class="transport">
+                <div class="transport-controls">
+                    <button id="play" class="primary" type="button" disabled>Start</button>
+                    <button id="step" type="button" disabled>Step</button>
+                    <button id="restart" type="submit" form="board-form" disabled>Restart</button>
+                </div>
+                <div class="rate">
+                    <label for="speed">Target rate</label>
+                    <input id="speed" type="number" value="60" min="1" max="2000" step="1">
+                    <span>gen/s</span>
+                </div>
+            </div>
+            <div class="metrics">
+                <div><span>Generation</span><output id="generation">0</output></div>
+                <div><span>Simulated / sec</span><output id="ups">—</output></div>
+                <div><span>Rendered FPS</span><output id="fps">—</output></div>
+            </div>
+        </section>
+        <aside class="controls" aria-label="Control panel">
+            <section>
+                <h2>Rules</h2>
+                <div class="field"><label for="preset">Preset</label>
+                    <select id="preset">
+                        <option value="B3/S23">Conway’s Life</option>
+                        <option value="B36/S23">HighLife</option>
+                        <option value="B2/S">Seeds</option>
+                        <option value="B3678/S34678">Day &amp; Night</option>
+                        <option value="custom">Custom</option>
+                    </select>
+                </div>
+                <div class="field"><label for="rule">Birth / survival</label>
+                    <input id="rule" value="B3/S23" type="text" spellcheck="false" autocapitalize="characters" aria-describedby="rule-error">
+                </div>
+                <p id="rule-error" class="field-error" hidden>Use B/S notation with neighbor counts from 0 to 8.</p>
+            </section>
+            <section>
+                <h2>Color &amp; fading</h2>
+                <div class="fade-group">
+                    <h3>Live cell aging</h3>
+                    <div class="field"><label for="live-duration">Generations</label><input id="live-duration" type="number" value="15" min="0" max="65535"></div>
+                    <div class="field"><label for="live-curve">Curve</label><select id="live-curve"><option value="0">Linear</option><option value="1">Exponential</option><option value="2">Smoothstep</option></select></div>
+                    <div class="palette">
+                        <label for="newborn"><input id="newborn" type="color" value="#59e78b">Newborn</label>
+                        <label for="mature"><input id="mature" type="color" value="#ab743e">Mature</label>
+                    </div>
+                </div>
+                <div class="fade-group">
+                    <h3>Death trail</h3>
+                    <div class="field"><label for="trail-duration">Generations</label><input id="trail-duration" type="number" value="15" min="0" max="65535"></div>
+                    <div class="field"><label for="trail-curve">Curve</label><select id="trail-curve"><option value="0">Linear</option><option value="1">Exponential</option><option value="2">Smoothstep</option></select></div>
+                    <div class="palette">
+                        <label for="trail"><input id="trail" type="color" value="#3cd979">Trail</label>
+                        <label for="background"><input id="background" type="color" value="#101815">Background</label>
+                    </div>
+                </div>
+            </section>
+            <section>
+                <h2>Board setup</h2>
+                <form id="board-form">
+                    <div class="dimensions">
+                        <label for="width">Columns<input id="width" type="number" value="3000" min="1" max="8192" required></label>
+                        <label for="height">Rows<input id="height" type="number" value="3000" min="1" max="8192" required></label>
+                    </div>
+                    <div class="field"><label for="seed">Seed</label><input id="seed" type="number" value="42" min="0" max="4294967295" required></div>
+                    <div class="field"><label for="density">Starting density (%)</label><input id="density" type="number" value="30" min="0" max="100" step="any" required></div>
+                    <p class="hint">Applied on restart. Edges wrap on both axes.</p>
+                    <p id="board-error" class="field-error" role="alert" hidden></p>
+                </form>
+            </section>
+            <section>
+                <h2>Performance</h2>
+                <button id="benchmark" class="benchmark" type="button" disabled>Benchmark current board size</button>
+                <output id="benchmark-result" class="hint" aria-live="polite"></output>
+            </section>
+        </aside>
+    </main>
+</body>
+</html>
