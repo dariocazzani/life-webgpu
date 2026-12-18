@@ -4,7 +4,14 @@ const port = 4180;
 const baseURL = `http://127.0.0.1:${port}`;
 const args = [];
 if (process.platform === "linux") {
-    args.push("--enable-unsafe-webgpu", "--use-angle=swiftshader", "--enable-unsafe-swiftshader");
+    // Use the same software Vulkan backend for WebGPU compute and canvas rendering.
+    args.push(
+        "--enable-unsafe-webgpu",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--use-vulkan=swiftshader",
+        "--enable-features=Vulkan",
+    );
 }
 
 export default defineConfig({

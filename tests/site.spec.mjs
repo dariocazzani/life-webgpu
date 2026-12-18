@@ -27,6 +27,11 @@ test("the simulator steps, applies rules, and preserves a board after a rejected
     const step = page.getByRole("button", { name: "Step", exact: true });
     const restart = page.getByRole("button", { name: "Restart", exact: true });
     const birthRule = page.getByLabel("Birth / survival");
+    await expect(page.locator("#status")).toHaveText(/^(Paused|WebGPU unavailable)$/);
+    const error = page.locator("#error");
+    if (await error.isVisible()) {
+        throw new Error(await error.textContent());
+    }
     await expect(step).toBeEnabled();
     await page.getByLabel("Columns").fill("32");
     await page.getByLabel("Rows").fill("21");
